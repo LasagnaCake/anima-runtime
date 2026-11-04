@@ -162,12 +162,11 @@ But Why Anima?
 				<code class="hy block">
 					<span class="memo">// In c++:</span>
 					<br><br>
-					<span class="memo">// Invoke exposed function:</span><br>
 					<span class="memo">// [env] here represents your ART engine</span><br>
+					<span class="memo">// Invoke exposed function:</span><br>
 					env<span class="op">.</span><span class="fn">expose</span><span class="op"><</span><span class="kw">void</span><span class="op">()></span><span class="op">(</span><span class="str">"myARTFunction"</span><span class="op">)</span><span class="op">.</span><span class="fn">invoke</span><span class="op">();</span><br>
 					<span class="memo">// Register a native function:</span><br>
-					<span class="memo">// Inside your ART implementation class</span><br>
-					context<span class="op">.</span>art<span class="op">.</span><span class="fn">addNativeCall</span><span class="op">(</span><span class="str">"myNativeFunction"</span><span class="op">,</span> <span class="memo">/* Your function here */</span><span class="op">);</span><br>
+					env<span class="op">.</span><span class="fn">context</span><span class="op">().</span><span class="fn">addNativeCall</span><span class="op"><</span><span class="kw">int64</span><span class="op">()></span><span class="op">(</span><span class="str">"myNativeFunction"</span><span class="op">,</span> <span class="memo">/* Your function here */</span><span class="op">);</span><br>
 				</code>
 			</p>
 		</div>

@@ -62,12 +62,11 @@ html `
 				<<code-block>>
 					<<memo text="// In c++:"/>>
 					<br><br>
-					<<memo text="// Invoke exposed function:"/>><br>
 					<<memo text="// [env] here represents your ART engine"/>><br>
+					<<memo text="// Invoke exposed function:"/>><br>
 					env<<op text="."/>><<fn text="expose"/>><<op text="<"/>><<kw text="void"/>><<op text="()>"/>><<op text="("/>><<str>>"myARTFunction"<</str>><<op text=")"/>><<op text="."/>><<fn text="invoke"/>><<op text="();"/>><br>
 					<<memo text="// Register a native function:"/>><br>
-					<<memo text="// Inside your ART implementation class"/>><br>
-					context<<op text="."/>>art<<op text="."/>><<fn text="addNativeCall"/>><<op text="("/>><<str>>"myNativeFunction"<</str>><<op text=","/>> <<memo text="/* Your function here */"/>><<op text=");"/>><br>
+					env<<op text="."/>><<fn text="context"/>><<op text="()."/>><<fn text="addNativeCall"/>><<op text="<"/>><<kw text="int64"/>><<op text="()>"/>><<op text="("/>><<str>>"myNativeFunction"<</str>><<op text=","/>> <<memo text="/* Your function here */"/>><<op text=");"/>><br>
 				<</code-block>>
 			</p>
 		</div>
