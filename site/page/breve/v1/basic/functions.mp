@@ -197,7 +197,7 @@ html `
 		<</p>>
 	<</caution>>
 	<<p>>
-		<<b>>Shared Functions<</b>> are used to call functions directly from C shared libraries.
+		<<b>>Foreign Functions<</b>> are used to call functions directly from C shared libraries.
 	<</p>>
 	<<p>>
 		Declared via the
