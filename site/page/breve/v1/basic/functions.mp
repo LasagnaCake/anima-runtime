@@ -250,7 +250,7 @@ html `
 		to <<op text="="/>>
 		<<dqstr>><<expr text="c-type"/>><</dqstr>>
 		<<memo text="["/>><<op text=","/>>
-		string <<op text="="/>>
+		charType <<op text="="/>>
 		<<dqstr>>byte<</dqstr>><<memo text="|"/>><<dqstr>>u8<</dqstr>><<memo text="|"/>><<dqstr>>u32<</dqstr>><<memo text="]"/>>
 		<<memo text="["/>><<op text=","/>>
 		byRef <<op text="="/>>
