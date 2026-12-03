@@ -153,7 +153,7 @@ html `
 		<<dqstr>><<expr text="native-name"/>><</dqstr>>
 		<<memo text="["/>><<op text=","/>>
 		optional <<op text="="/>>
-		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+		<<num text="false"/>><<memo text="|"/>><<num text="true"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 	<<p>>
 		<<b>>Shared Functions<</b>>, much like native functions, are
@@ -175,7 +175,7 @@ html `
 		<<dqstr>><<expr text="fn-name"/>><</dqstr>>
 		<<memo text="["/>><<op text=","/>>
 		optional <<op text="="/>>
-		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+		<<num text="false"/>><<memo text="|"/>><<num text="true"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 <</section>>
 <<section>>
@@ -213,7 +213,7 @@ html `
 		<<dqstr>><<expr text="fn-name"/>><</dqstr>>
 		<<memo text="["/>><<op text=","/>>
 		optional <<op text="="/>>
-		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+		<<num text="false"/>><<memo text="|"/>><<num text="true"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 	<<p>>Each type has some automatic mapping behaviour:<</p>>
 	<ul>
@@ -254,7 +254,7 @@ html `
 		<<dqstr>>byte<</dqstr>><<memo text="|"/>><<dqstr>>u8<</dqstr>><<memo text="|"/>><<dqstr>>u32<</dqstr>><<memo text="]"/>>
 		<<memo text="["/>><<op text=","/>>
 		byRef <<op text="="/>>
-		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+		<<num text="false"/>><<memo text="|"/>><<num text="true"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 	<<p>>
 		The possible types to remap are:
