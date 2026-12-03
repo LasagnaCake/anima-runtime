@@ -202,6 +202,24 @@ header.hy {
 	</p>
 <hr class="hy" />
 
+	<h2 class="hy">Variadic functions</h2>
+	<p class="hy">
+		Variadic functions are functions
+		that can take a variable number of arguments.
+		These types of functions, however,
+		<strong>cannot have any optional argument</strong>.
+	</p>
+	<p class="hy">
+		Declared via the
+		<code class="hy inline"><span class="macro">@Variadic</span></code>
+		attribute. <strong>The last argument in the function must be an array.</strong>
+	</p>
+	<p class="hy">
+		All the subsequent values passed to the function (past the previous ones)
+		will be stored in this array.
+	</p>
+<hr class="hy" />
+
 	<h2 class="hy">External Functions</h2>
 	<p class="hy">
 		External functions are your way of calling cross-language code.
@@ -223,7 +241,9 @@ header.hy {
 		<span class="macro">@Native</span><span class="op">(</span>
 		name <span class="op">=</span>
 		<span class="str">"&lt;native-name&gt;"</span>
-		<span class="op">)</span>
+		<span class="memo">[</span><span class="op">,</span>
+		optional <span class="op">=</span>
+		<span class="num">true</span><span class="memo">|</span><span class="num">false</span><span class="memo">]</span><span class="op">)</span>
 	</code>
 	<p class="hy">
 		<strong>Shared Functions</strong>, much like native functions, are
@@ -243,26 +263,268 @@ header.hy {
 		&lt;dynlib-path&gt;<span class="op">,</span>
 		name <span class="op">=</span>
 		<span class="str">"&lt;fn-name&gt;"</span>
-		<span class="op">)</span>
+		<span class="memo">[</span><span class="op">,</span>
+		optional <span class="op">=</span>
+		<span class="num">true</span><span class="memo">|</span><span class="num">false</span><span class="memo">]</span><span class="op">)</span>
 	</code>
 <hr class="hy" />
 
-	<h2 class="hy">Variadic functions</h2>
+	<h2 class="hy">Foreign Function Interface</h2>
+	
+	<div class="hy alert danger soft subcard">
+	<h3 class="hy alert danger loud">Caution!</h3>
+
+		<p class="hy">
+			This feature is still in active development, and is highly experimental!
+		</p>
+		<p class="hy">
+			Expect crashes.
+		</p>
+		<p class="hy">
+			Do not try to use it if you do not know what you're doing.
+		</p>
+	
+    </div>
+
+	
+	<div class="hy alert danger soft subcard">
+	<h3 class="hy alert danger loud">Caution!</h3>
+
+		<p class="hy">
+			Foreign Functions are resolved at call-time!
+		</p>
+	
+    </div>
+
 	<p class="hy">
-		Variadic functions are functions
-		that can take a variable number of arguments.
-		These types of functions, however,
-		<strong>cannot have any optional argument</strong>.
+		<strong>Shared Functions</strong> are used to call functions directly from C shared libraries.
 	</p>
 	<p class="hy">
 		Declared via the
-		<code class="hy inline"><span class="macro">@Variadic</span></code>
-		attribute. <strong>The last argument in the function must be an array.</strong>
+		<code class="hy inline"><span class="macro">@Foreign</span></code>
+		attribute,
+		followed by how one would forward declare a function.
 	</p>
+	<code class="hy block">
+		<span class="macro">@Foreign</span><span class="op">(</span>
+		lib <span class="op">=</span>
+		<span class="str">"&lt;dynlib-path&gt;"</span><span class="op">,</span>
+		name <span class="op">=</span>
+		<span class="str">"&lt;fn-name&gt;"</span>
+		<span class="memo">[</span><span class="op">,</span>
+		optional <span class="op">=</span>
+		<span class="num">true</span><span class="memo">|</span><span class="num">false</span><span class="memo">]</span><span class="op">)</span>
+	</code>
+	<p class="hy">Each type has some automatic mapping behaviour:</p>
+	<ul>
+		<li>
+			For basic types (excluding
+				<code class="hy inline"><span class="kw">string</span></code>,
+				<code class="hy inline"><span class="kw">byte</span></code>,
+				<code class="hy inline"><span class="kw">char</span></code>
+			), the value is mapped to the associated native type.
+		<li>
+			For <code class="hy inline"><span class="kw">string</span></code>,
+			the value is converted to a byte string, and mapped to <code class="hy inline"><span class="kw">pointer</span></code>.
+		</li>
+		<li>
+			For <code class="hy inline"><span class="kw">char</span></code>,
+			the value is mapped to <code class="hy inline"><span class="kw">u32</span></code>.
+		</li>
+		<li>
+			For <code class="hy inline"><span class="kw">bytes</span></code>,
+			the value is mapped to <code class="hy inline"><span class="kw">pointer</span></code>.
+		</li>
+		<li>
+			For all value types,
+			the value is mapped to <code class="hy inline"><span class="kw">pointer</span></code>.
+		</li>
+	</ul>
 	<p class="hy">
-		All the subsequent values passed to the function (past the previous ones)
-		will be stored in this array.
+		To change how a specific argument is passed to a function,
+		you can use the <code class="hy inline"><span class="macro">@Remap</span></code> attribute
+		to specify how it should be passed to the function.
 	</p>
+	<code class="hy block">
+		<span class="macro">@Remap</span><span class="op">(</span>
+		to <span class="op">=</span>
+		<span class="str">"&lt;c-type&gt;"</span>
+		<span class="memo">[</span><span class="op">,</span>
+		string <span class="op">=</span>
+		<span class="str">"byte"</span><span class="memo">|</span><span class="str">"u8"</span><span class="memo">|</span><span class="str">"u32"</span><span class="memo">]</span>
+		<span class="memo">[</span><span class="op">,</span>
+		byRef <span class="op">=</span>
+		<span class="num">true</span><span class="memo">|</span><span class="num">false</span><span class="memo">]</span><span class="op">)</span>
+	</code>
+	<p class="hy">
+		The possible types to remap are:
+	</p>
+	
+<div class="hy card flex horizontal scroll-x">
+	<table class="hy alternate">
+	    <tr class="hy">
+	        <th class="hy">Type</th>
+	        <th class="hy">Description</th>
+	    </tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">void</span></code
+        ></td>
+	<td class="hy">
+Void type.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">bool</span></code
+        ></td>
+	<td class="hy">
+Boolean.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">u8</span></code
+        ></td>
+	<td class="hy">
+Unsigned 8-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">u16</span></code
+        ></td>
+	<td class="hy">
+Unsigned 16-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">u32</span></code
+        ></td>
+	<td class="hy">
+Unsigned 32-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">u64</span></code
+        ></td>
+	<td class="hy">
+Unsigned 64-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">i8</span></code
+        ></td>
+	<td class="hy">
+Signed 8-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">i16</span></code
+        ></td>
+	<td class="hy">
+Signed 16-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">i32</span></code
+        ></td>
+	<td class="hy">
+Signed 32-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">i64</span></code
+        ></td>
+	<td class="hy">
+Signed 64-bit integer.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">f32</span></code
+        ></td>
+	<td class="hy">
+32-bit (single-precision) float.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">f64</span></code
+        ></td>
+	<td class="hy">
+64-bit (double-precision) float.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">f128</span></code
+        ></td>
+	<td class="hy">
+128-bit (extended-precision) float.
+	</td>
+</tr>
+
+		
+<tr class="hy">
+	<td class="hy"><code class="hy inline"
+            ><span class="kw">pointer</span></code
+        ></td>
+	<td class="hy">
+Generic pointer.
+	</td>
+</tr>
+
+	
+    </table>
+</div>
+
+	
+	<div class="hy alert warn soft subcard">
+	<h3 class="hy alert warn loud">Warning!</h3>
+
+		<p class="hy">
+			Some types are disallowed to be passed:
+		</p>
+		<ul>
+			<li>Non-value types</li>
+			<li><code class="hy inline"><span class="kw">any</span></code></li>
+		</ul>
+	
+    </div>
+
 <hr class="hy" />
 
 	

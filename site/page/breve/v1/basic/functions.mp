@@ -27,6 +27,8 @@ import [
 	"bits/code/memo"
 	"bits/code/call"
 	"bits/docs/quiz"
+	"bits/docs/breve/remap-table"
+	"bits/docs/breve/remap-item"
 ]
 
 html `
@@ -110,6 +112,24 @@ html `
 	<</p>>
 <</section>>
 <<section>>
+	<<title>>Variadic functions<</title>>
+	<<p>>
+		Variadic functions are functions
+		that can take a variable number of arguments.
+		These types of functions, however,
+		<<b>>cannot have any optional argument<</b>>.
+	<</p>>
+	<<p>>
+		Declared via the
+		<<code-inline>><<attr>>Variadic<</attr>><</code-inline>>
+		attribute. <<b>>The last argument in the function must be an array.<</b>>
+	<</p>>
+	<<p>>
+		All the subsequent values passed to the function (past the previous ones)
+		will be stored in this array.
+	<</p>>
+<</section>>
+<<section>>
 	<<title>>External Functions<</title>>
 	<<p>>
 		External functions are your way of calling cross-language code.
@@ -131,7 +151,9 @@ html `
 		<<attr>>Native<</attr>><<op text="("/>>
 		name <<op text="="/>>
 		<<dqstr>><<expr text="native-name"/>><</dqstr>>
-		<<op text=")"/>>
+		<<memo text="["/>><<op text=","/>>
+		optional <<op text="="/>>
+		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 	<<p>>
 		<<b>>Shared Functions<</b>>, much like native functions, are
@@ -151,26 +173,117 @@ html `
 		<<expr text="dynlib-path"/>><<op text=","/>>
 		name <<op text="="/>>
 		<<dqstr>><<expr text="fn-name"/>><</dqstr>>
-		<<op text=")"/>>
+		<<memo text="["/>><<op text=","/>>
+		optional <<op text="="/>>
+		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
 	<</code-block>>
 <</section>>
 <<section>>
-	<<title>>Variadic functions<</title>>
+	<<title>>Foreign Function Interface<</title>>
+	<<caution>>
+		<<p>>
+			This feature is still in active development, and is highly experimental!
+		<</p>>
+		<<p>>
+			Expect crashes.
+		<</p>>
+		<<p>>
+			Do not try to use it if you do not know what you're doing.
+		<</p>>
+	<</caution>>
+	<<caution>>
+		<<p>>
+			Foreign Functions are resolved at call-time!
+		<</p>>
+	<</caution>>
 	<<p>>
-		Variadic functions are functions
-		that can take a variable number of arguments.
-		These types of functions, however,
-		<<b>>cannot have any optional argument<</b>>.
+		<<b>>Shared Functions<</b>> are used to call functions directly from C shared libraries.
 	<</p>>
 	<<p>>
 		Declared via the
-		<<code-inline>><<attr>>Variadic<</attr>><</code-inline>>
-		attribute. <<b>>The last argument in the function must be an array.<</b>>
+		<<code-inline>><<attr>>Foreign<</attr>><</code-inline>>
+		attribute,
+		followed by how one would forward declare a function.
 	<</p>>
+	<<code-block>>
+		<<attr>>Foreign<</attr>><<op text="("/>>
+		lib <<op text="="/>>
+		<<dqstr>><<expr text="dynlib-path"/>><</dqstr>><<op text=","/>>
+		name <<op text="="/>>
+		<<dqstr>><<expr text="fn-name"/>><</dqstr>>
+		<<memo text="["/>><<op text=","/>>
+		optional <<op text="="/>>
+		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+	<</code-block>>
+	<<p>>Each type has some automatic mapping behaviour:<</p>>
+	<ul>
+		<li>
+			For basic types (excluding
+				<<code-inline>><<kw>>string<</kw>><</code-inline>>,
+				<<code-inline>><<kw>>byte<</kw>><</code-inline>>,
+				<<code-inline>><<kw>>char<</kw>><</code-inline>>
+			), the value is mapped to the associated native type.
+		<li>
+			For <<code-inline>><<kw>>string<</kw>><</code-inline>>,
+			the value is converted to a byte string, and mapped to <<code-inline>><<kw text="pointer"/>><</code-inline>>.
+		</li>
+		<li>
+			For <<code-inline>><<kw>>char<</kw>><</code-inline>>,
+			the value is mapped to <<code-inline>><<kw text="u32"/>><</code-inline>>.
+		</li>
+		<li>
+			For <<code-inline>><<kw>>bytes<</kw>><</code-inline>>,
+			the value is mapped to <<code-inline>><<kw text="pointer"/>><</code-inline>>.
+		</li>
+		<li>
+			For all value types,
+			the value is mapped to <<code-inline>><<kw text="pointer"/>><</code-inline>>.
+		</li>
+	</ul>
 	<<p>>
-		All the subsequent values passed to the function (past the previous ones)
-		will be stored in this array.
+		To change how a specific argument is passed to a function,
+		you can use the <<code-inline>><<attr>>Remap<</attr>><</code-inline>> attribute
+		to specify how it should be passed to the function.
 	<</p>>
+	<<code-block>>
+		<<attr>>Remap<</attr>><<op text="("/>>
+		to <<op text="="/>>
+		<<dqstr>><<expr text="c-type"/>><</dqstr>>
+		<<memo text="["/>><<op text=","/>>
+		string <<op text="="/>>
+		<<dqstr>>byte<</dqstr>><<memo text="|"/>><<dqstr>>u8<</dqstr>><<memo text="|"/>><<dqstr>>u32<</dqstr>><<memo text="]"/>>
+		<<memo text="["/>><<op text=","/>>
+		byRef <<op text="="/>>
+		<<num text="true"/>><<memo text="|"/>><<num text="false"/>><<memo text="]"/>><<op text=")"/>>
+	<</code-block>>
+	<<p>>
+		The possible types to remap are:
+	<</p>>
+	<<remap-table>>
+		<<remap-item name="void">>Void type.<</remap-item>>
+		<<remap-item name="bool">>Boolean.<</remap-item>>
+		<<remap-item name="u8">>Unsigned 8-bit integer.<</remap-item>>
+		<<remap-item name="u16">>Unsigned 16-bit integer.<</remap-item>>
+		<<remap-item name="u32">>Unsigned 32-bit integer.<</remap-item>>
+		<<remap-item name="u64">>Unsigned 64-bit integer.<</remap-item>>
+		<<remap-item name="i8">>Signed 8-bit integer.<</remap-item>>
+		<<remap-item name="i16">>Signed 16-bit integer.<</remap-item>>
+		<<remap-item name="i32">>Signed 32-bit integer.<</remap-item>>
+		<<remap-item name="i64">>Signed 64-bit integer.<</remap-item>>
+		<<remap-item name="f32">>32-bit (single-precision) float.<</remap-item>>
+		<<remap-item name="f64">>64-bit (double-precision) float.<</remap-item>>
+		<<remap-item name="f128">>128-bit (extended-precision) float.<</remap-item>>
+		<<remap-item name="pointer">>Generic pointer.<</remap-item>>
+	<</remap-table>>
+	<<warn>>
+		<<p>>
+			Some types are disallowed to be passed:
+		<</p>>
+		<ul>
+			<li>Non-value types</li>
+			<li><<code-inline>><<kw>>any<</kw>><</code-inline>></li>
+		</ul>
+	<</warn>>
 <</section>>
 <</main>>
 `

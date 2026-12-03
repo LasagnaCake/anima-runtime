@@ -148,7 +148,7 @@ html `
 	blocks
 	<</title>>
 	<<p>>
-        An advancing branch structure for handling exceptional conditions.
+        An advanced branch structure for handling exceptional conditions.
         <<b>>May only be used with nullable variables.<</b>>
 	<</p>>
 	<<p>>
